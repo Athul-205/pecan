@@ -136,6 +136,7 @@ split_sipnet_events <- function(start.time, stop.time, eventfile, overwrite = FA
   }
 
   idx_keep <- (dates_in >= start.time) & (dates_in < stop.time)
+  idx_keep[is.na(idx_keep)] <- FALSE
   if (!any(idx_keep)) {
     PEcAn.logger::logger.warn("No events to keep, so `events.in` will be empty")
   }

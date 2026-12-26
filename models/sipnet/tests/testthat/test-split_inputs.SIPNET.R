@@ -94,16 +94,20 @@ test_that("splitting event files", {
   expect_equal(original, combined)
 })
 
-test_that("splitting event files accepts POSIXct boundaries", {
+test_that("splitting event files handles POSIXct boundaries across DST", {
   outdir <- withr::local_tempdir()
 
   eventfile <- file.path(outdir, "events.in")
-  event <- "2026 15 irrig 2 1"
-  writeLines(event, eventfile)
+  events <- c(
+    "2024 70 irrig 2 1",
+    "2024 71 irrig 2 1",
+    "2024 72 irrig 2 1"
+  )
+  writeLines(events, eventfile)
 
   inputs <- split_inputs.SIPNET(
-    start.time = as.POSIXct("2026-01-01", tz = "UTC"),
-    stop.time = as.POSIXct("2026-02-01", tz = "UTC"),
+    start.time = as.POSIXct("2024-03-10 00:00:00", tz = "America/New_York"),
+    stop.time = as.POSIXct("2024-03-12 00:00:00", tz = "America/New_York"),
     inputs = list(events = list(path = eventfile)),
     outpath = outdir,
     overwrite = TRUE
@@ -111,6 +115,6 @@ test_that("splitting event files accepts POSIXct boundaries", {
 
   expect_equal(
     readLines(inputs$events$path),
-    event
+    events[2:3]
   )
 })
